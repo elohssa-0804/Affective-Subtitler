@@ -32,3 +32,4 @@ dist/
 .idea/
 *.swp
 .DS_Store
+Miniconda3-latest-Linux-x86_64.sh
