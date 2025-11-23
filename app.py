@@ -22,10 +22,18 @@ ser_model_option = st.sidebar.selectbox(
     "Select SER Model",
     (
         "ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition",
-        "superb/wav2vec2-base-superb-er"
+        "superb/wav2vec2-base-superb-er",
+        "xmj2002/hubert-base-ch-speech-emotion-recognition"
     ),
     index=0,
-    help="Choose the emotion recognition model. 'superb' might be more robust for general audio."
+    help="Choose the emotion recognition model. 'xmj2002' is recommended for Chinese audio."
+)
+
+asr_model_option = st.sidebar.selectbox(
+    "Select ASR Model (Whisper)",
+    ("base", "small", "medium", "large-v2"),
+    index=0,
+    help="Larger models are more accurate but slower. 'medium' or 'large-v2' is recommended for Chinese."
 )
 
 if uploaded_file is not None:
@@ -45,7 +53,7 @@ if uploaded_file is not None:
         with st.spinner("Analyzing audio... This may take a while (ASR + SER)..."):
             try:
                 # Run the pipeline
-                results = utils.process_audio_pipeline(file_path, ser_model_name=ser_model_option)
+                results = utils.process_audio_pipeline(file_path, ser_model_name=ser_model_option, asr_model_name=asr_model_option)
                 
                 # Store results in session state to persist
                 st.session_state['results'] = results
@@ -192,13 +200,19 @@ if uploaded_file is not None:
             # Display Transcript
             st.markdown("#### Transcript Preview")
             for item in results:
+                emotion_key = item['emotion'].lower().strip()
                 emotion_color = {
                     "happy": "green",
                     "sad": "blue",
                     "angry": "red",
                     "neutral": "grey",
-                    "fear": "purple"
-                }.get(item['emotion'], "black")
+                    "calm": "grey",
+                    "fear": "violet",
+                    "fearful": "violet",
+                    "disgust": "violet",
+                    "surprised": "orange",
+                    "surprise": "orange"
+                }.get(emotion_key, "grey")
                 
                 st.markdown(
                     f"**[{utils.format_timestamp(item['start'])}]** "
